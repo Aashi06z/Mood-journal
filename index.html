@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Journal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #fdfbfb, #ebedee);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      margin: 30px 0;
+    }
+    header h1 {
+      font-size: 2.2rem;
+      color: #333;
+    }
+    header p {
+      color: #555;
+    }
+
+    .mood-form {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 300px;
+    }
+
+    select, textarea, button {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    textarea {
+      resize: none;
+      height: 80px;
+    }
+    button {
+      background: #4D96FF;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #357ae8;
+    }
+
+    .mood-history {
+      margin-top: 40px;
+      width: 90%;
+      max-width: 800px;
+    }
+    .mood-history h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .mood-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    .mood-card {
+      padding: 15px;
+      border-radius: 12px;
+      color: white;
+      box-shadow: 0px 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mood-card:hover {
+      transform: translateY(-3px);
+    }
+    .mood-date {
+      font-size: 0.85rem;
+      opacity: 0.8;
+      margin-bottom: 5px;
+    }
+    .mood-text {
+      margin-top: 5px;
+      font-size: 0.95rem;
+      flex-grow: 1;
+    }
+    .delete-btn {
+      margin-top: 10px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      border: none;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.3);
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .delete-btn:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>My Mood Journal</h1>
+    <p>Track your feelings, one day at a time</p>
+  </header>
+
+  <section class="mood-form">
+    <select id="mood">
+      <option value="Happy">😊 Happy</option>
+      <option value="Sad">😢 Sad</option>
+      <option value="Stressed">😖 Stressed</option>
+      <option value="Excited">🤩 Excited</option>
+      <option value="Calm">😌 Calm</option>
+    </select>
+    <textarea id="note" placeholder="Write something about your day..."></textarea>
+    <button id="saveMood">Save Mood</button>
+  </section>
+
+  <section class="mood-history">
+    <h2>Previous Moods</h2>
+    <div class="mood-list" id="moodList"></div>
+  </section>
+
+  <script>
+    const moodColors = {
+      Happy: "#FFD93D",
+      Sad: "#6BCB77",
+      Stressed: "#FF6B6B",
+      Excited: "#4D96FF",
+      Calm: "#A8DADC"
+    };
+
+    const moodList = document.getElementById('moodList');
+    const saveBtn = document.getElementById('saveMood');
+
+    function loadMoods() {
+      const moods = JSON.parse(localStorage.getItem('moods')) || [];
+      moodList.innerHTML = '';
+      moods.forEach((m, index) => addMoodCard(m, index));
+    }
+
+    function addMoodCard(moodData, index) {
+      const card = document.createElement('div');
+      card.classList.add('mood-card');
+      card.style.background = moodColors[moodData.mood];
+      card.innerHTML = `
+        <div>
+          <div class="mood-date">${moodData.date}</div>
+          <strong>${moodData.emoji} ${moodData.mood}</strong>
+          <div class="mood-text">${moodData.note}</div>
+        </div>
+        <button class="delete-btn" onclick="deleteMood(${index})">Delete</button>
+      `;
+      moodList.appendChild(card);
+    }
+
+    function deleteMood(index) {
+      const moods = JSON.parse(localStorage.getItem('moods')) || [];
+      moods.splice(index, 1);
+      localStorage.setItem('moods', JSON.stringify(moods));
+      loadMoods();
+    }
+
+    saveBtn.addEventListener('click', () => {
+      const mood = document.getElementById('mood').value;
+      const note = document.getElementById('note').value.trim();
+      if (!note) {
+        alert("Please write something about your day!");
+        return;
+      }
+      const date = new Date().toLocaleDateString();
+      const emoji = document.querySelector(`#mood option[value="${mood}"]`).textContent.split(" ")[0];
+
+      const moodData = { mood, note, date, emoji };
+
+      const moods = JSON.parse(localStorage.getItem('moods')) || [];
+      moods.unshift(moodData);
+      localStorage.setItem('moods', JSON.stringify(moods));
+
+      document.getElementById('note').value = '';
+      loadMoods();
+    });
+
+    loadMoods();
+  </script>
+
+</body>
+</html>
